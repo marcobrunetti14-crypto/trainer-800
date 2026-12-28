@@ -35,7 +35,7 @@ header{background:var(--track);color:#fff;position:relative;overflow:hidden}
 header .in{position:relative;padding-block:26px 30px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end}
 header svg{position:absolute;inset:0;width:100%;height:100%}header p{margin:.4em 0 0;max-width:36ch;font-weight:500}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1.5px solid var(--line)}
-nav .in{display:flex;padding-inline:4px}nav button{flex:1 1 auto;border:0;border-radius:0;color:var(--mut);padding:8px 2px;font-size:15px;border-bottom:4px solid transparent}
+nav .in{display:flex;padding-inline:4px;overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto;border:0;border-radius:0;color:var(--mut);padding:8px 9px;font-size:15px;border-bottom:4px solid transparent}
 nav button[aria-current=page]{color:var(--ink);border-color:var(--track)}
 main{padding-block:26px 70px}
 </style>
@@ -51,6 +51,7 @@ main{padding-block:26px 70px}
 <section id="oggi" hidden></section>
 <section id="piano" hidden></section>
 <section id="alpha" hidden></section>
+<section id="wing" hidden></section>
 <section id="dieta" hidden></section>
 <section id="test" hidden></section>
 <style>
@@ -103,6 +104,10 @@ label.ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44p
 .scal{list-style:none;margin:0;padding:0}.scal button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;color:var(--ink);border:0;border-bottom:1.5px solid var(--line);border-radius:0;font-weight:500}.scal .num{font-size:22px;white-space:nowrap}.scal small{display:block;color:var(--mut);font-weight:400}.scal .ora{background:var(--track);color:#fff;border-radius:6px;font-weight:700}.scal .ora small{color:inherit}.scal .gia{color:var(--mut)}.play .figs .num{font-size:30px}
 #alg{display:block;width:100%;max-width:400px;margin:8px auto;background:var(--bg);border-radius:8px}
 .alx{padding:18px 0;border-bottom:1.5px solid var(--line)}.alx ol{margin:8px 0;padding-left:22px;max-width:68ch}.alx button{display:block;width:100%;max-width:340px;margin:10px 0;border-color:var(--line);padding:6px 6px 10px}.alx svg{display:block;width:100%}
+.cint{display:grid;gap:2px;padding:14px 16px;border-radius:8px;border:1.5px solid var(--line)}.cint b{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#wg{display:block;width:100%;max-width:560px;margin:16px auto 4px;background:var(--bg);border-radius:8px}
+.passi{margin:8px 0;padding-left:26px}.passi button{vertical-align:top;border:0;border-radius:6px;color:var(--ink);font-weight:500;text-align:left;width:100%;padding:6px 10px}.passi .ora{background:var(--track);color:#fff;font-weight:700}
+.tappa>button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1.5px solid var(--line);border-radius:0;color:var(--ink);padding:10px 4px}.tappa>button>span:nth-child(2){flex:1}.tappa i{width:34px;height:14px;border-radius:3px;border:1.5px solid var(--mut);flex:none}.tappa small{display:block;color:var(--mut);font-weight:400}.tappa .num{font-size:20px}.tappa .scal{padding-left:14px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:5}#toast button{color:inherit}
 </style>
 <style>
@@ -269,10 +274,178 @@ function simSvg(z,t){
   return{g,over:Math.max(A.over,B.over,K.over,G.over)};
 }
 </script>
+<script id="wingchun">
+/* ---- Wing Chun: dati del corso e figura 3D in due viste. Braccia e coltelli: o = distanza dalla linea centrale, y altezza, z avanti ---- */
+const WC=(()=>{
+const D=[0,-1,0],
+/* forma del braccio: mano, verso del gomito, direzione delle dita (0 = pugno), lama */
+S={
+ dn:[[22,86,2],[0,0,-1],[0,-1,0]],r:[[20,118,2],[.1,-.3,-1],0],su:[[16,134,44],D,0],fc:[[1,126,18],[.6,-1,0],0],
+ pu:[[0,132,46],[.2,-1,0],0],op:[[0,131,45],[.2,-1,0],[0,0,1]],h1:[[0,131,44],[.2,-1,0],[-1,0,.1]],h2:[[0,130,43],[.2,-1,0],[0,-1,.2]],h3:[[0,130,43],[.2,-1,0],[1,0,.1]],
+ tan:[[2,126,36],D,[0,.15,1]],fk:[[0,124,33],D,[-.7,-.5,.2]],wu:[[0,130,21],[.3,-1,0],[0,1,.15]],bg:[[-3,113,33],[1,1.1,.5],[-.2,-.5,.8]],
+ pk:[[-13,130,30],[.2,-1,0],[0,1,.1]],pm:[[0,133,45],[.2,-1,0],[0,1,.2]],wp:[[0,133,43],[.2,-1,0],[1,.1,.1]],lp:[[1,108,39],[.4,-1,0],[1,-.1,.1]],hp:[[-4,140,42],[.3,-1,0],[1,.2,.1]],tk:[[2,116,40],D,[0,-.5,1]],
+ gs:[[31,86,2],[0,0,-1],[.5,0,.8]],gb:[[14,87,-17],[1,0,-.4],[0,0,-1]],gf:[[9,88,20],[1,0,-.3],[0,0,1]],xl:[[-4,93,27],[1,0,-.2],[-.3,-.9,.3]],xh:[[-5,125,28],D,[-.3,.6,.7]],
+ lu:[[-15,129,19],[1,.1,.4],[-1,0,0]],ll:[[-15,121,17],[1,.1,.4],[-1,0,0]],fs:[[67,132,4],[0,-1,-.3],[1,0,0]],ju:[[9,120,35],D,[-.1,.4,1]],jt:[[9,111,29],D,[0,-.1,1]],
+ gn:[[9,94,25],[.7,0,-1],[-.2,-.9,.4]],bi:[[0,139,49],D,[0,.1,1]],bd:[[12,137,49],D,[0,.1,1]],di:[[12,139,44],D,[0,-1,.2]],la:[[12,112,17],[.4,-.6,-1],0],
+ kj:[[-10,128,12],[.1,.8,1],[-1,-.1,.1]],pj:[[-10,129,10],[.9,.2,1],[-1,0,.1]],un:[[-14,116,12],[.8,-.3,.6],[-1,.1,.3]],up:[[2,142,34],[.2,-1,.2],0],
+ lb:[[4,98,28],[1,.7,.3],[-.2,-.7,.6]],lm:[[14,98,28],[1,.6,.3],[-.1,-.7,.6]],td:[[12,126,36],D,[0,.15,1]],ps:[[7,134,42],D,[0,1,.2]],pl:[[7,108,38],D,[0,-1,.2]],
+ fl:[[8,70,34],[.5,.2,-.4],[0,-1,.1]],oh:[[10,176,16],[1,.1,.2],[0,1,0]],pr:[[-1,128,20],[1,-.6,0],[0,1,.1]],nk:[[-4,142,42],[.3,-1,0],[1,.1,.3]],
+ kz:[[20,112,6],[.3,-.3,-1],0,[0,.35,1]],kg:[[8,117,30],D,0,[-.1,.6,.8]],kc:[[4,123,43],D,0,[-.05,.35,.9]],kb:[[4,126,46],D,0,[0,0,1]],kt:[[10,124,34],D,0,[-.35,.7,.6]],
+ kl:[[13,97,26],[.7,0,-1],0,[0,-.85,.5]],kh:[[8,127,29],D,0,[0,.9,.4]],ko:[[0,130,30],[1,1,.4],0,[-.3,-.75,.5]],kq:[[6,105,28],[1,.7,.3],0,[-.2,-.8,.5]],kf:[[4,116,38],[.5,-1,0],0,[-.85,0,.5]],
+ km:[[50,127,14],[0,-1,-.2],0,[.9,.35,.1]],kw:[[2,126,21],[.3,-1,0],0,[0,.9,.3]],k1:[[2,136,36],D,0,[-.5,.8,.3]],k2:[[4,130,25],D,0,[-.6,.75,.2]],ku:[[14,140,18],[1,.3,0],0,[-.2,.9,-.3]],ka:[[-4,122,26],[1,.1,.4],0,[.85,-.05,-.5]]
+},
+/* posizioni: altezza e spostamento del bacino, piedi sinistro e destro (x, y, z) */
+P={n:[92,0,0,[-7,3,0],[7,3,0]],y:[84,0,0,[-21,3,0],[21,3,0]],f:[84,0,2,[-12,3,24],[14,3,-22]],k:[86,6,-4,[-3,60,66],[14,3,-6]],s:[86,8,0,[-76,58,4],[16,3,0]],b:[70,0,-12,[-21,3,0],[21,3,0]],h:[64,0,0,[-42,3,0],[42,3,0]],d:[74,14,0,[-34,5,4],[28,3,-2]],l:[70,-14,0,[-46,3,0],[34,3,0]],c:[82,6,0,[-8,3,20],[17,3,-6]]},
+/* bastone: mano dietro e direzione della punta */
+Q={jo:[[24,106,14],[-1,.1,.1]],tn:[[24,101,14],[-.93,.34,-.14]],bi:[[3,122,17],[-1,0,.08]],fk:[[24,111,14],[-.96,-.06,.28]],bg:[[17,133,18],[-.93,-.34,.1]],ga:[[24,108,14],[-.88,-.46,.12]],jt:[[27,99,14],[-1,-.05,.1]],h1:[[24,106,14],[-.94,.2,.05]],h2:[[24,106,14],[-.94,.05,.24]],h3:[[24,106,14],[-.94,-.14,.05]],h4:[[24,106,14],[-.94,.05,-.12]],dw:[[22,96,14],[-.99,-.02,.08]]};
+const TC='color-mix(in srgb,var(--mut) 45%,var(--bg))';
+const add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),len=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),unit=a=>{const l=len(a)||1;return a.map(v=>v/l)};
+function ik(r,t,p,l1,l2){let v=add(t,r,-1),d=len(v);const u=unit(v);d=Math.min(d,l1+l2-.3);const e=add(r,u,d),a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a)),q=unit(add(p,u,-dot(p,u)));return{j:add(add(r,u,a),q,h),e}}
+/* passo: [testo, sinistra, destra, posizione, rotazione]; bastone: [testo, punto, posizione] */
+function pose(s,mir,w){
+ if(w==='p'){const q=Q[s[1]],g=P[s[2]||'h'];return{y:0,g,q}}
+ let A=S[s[1]],B=S[s[2]],g=P[s[3]||'y'],y=s[4]||0;if(!A||!B||!g)throw Error('passo '+s);
+ const c=a=>[a[0],a[1],a[2]||[0,0,.01],a[3]||[0,0,0],a[2]?1:0];
+ if(mir){[A,B]=[B,A];y=-y;const m=f=>[-f[0],f[1],f[2]];g=[g[0],-g[1],g[2],m(g[4]),m(g[3])]}
+ return{y,g,L:c(A),R:c(B)}}
+const mix=(a,b,t)=>typeof a==='number'?a+(b-a)*t:Array.isArray(a)?a.map((v,i)=>mix(v,b[i],t)):Object.fromEntries(Object.keys(a).map(k=>[k,mix(a[k],b[k],t)]));
+function fig(o,w){
+ const th=o.y*Math.PI/180,rot=v=>[v[0]*Math.cos(th)-v[2]*Math.sin(th),v[1],v[0]*Math.sin(th)+v[2]*Math.cos(th)],[hy,hx,hz,fl,fr]=o.g,off=hy-84,mv=v=>add(rot(v),[hx,0,hz]),
+ hip=[hx,hy,hz],nk=[hx,hy+56,hz],hd=[hx,hy+76,hz],bend=hy<72&&hz<-8,up=v=>bend?add(v,[0,(v[1]-hy)*-.35,(v[1]-hy)*.7]):v;
+ const arm=(a,s)=>{const sh=up(mv([18*s,136+off,0]));let t,p,d,b;if(o.q){t=add([s>0?o.q[0][0]:o.q[0][0]+o.q[1][0]*42,s>0?o.q[0][1]:o.q[0][1]+o.q[1][1]*42,s>0?o.q[0][2]:o.q[0][2]+o.q[1][2]*42],[hx,off,hz]);p=[.4*s,-1,-.2];const k=ik(sh,t,p,28,26);return{sh,...k,d:null}}
+  const m=v=>[v[0]*s,v[1],v[2]];t=mv(add(m(a[0]),[0,off,0]));if(bend)t=add(m(a[0]),[hx,a[0][1]>150?off+10:0,hz+20]);p=rot(m(a[1]));d=rot(m(a[2]));b=rot(m(a[3]));return{sh,...ik(sh,t,p,28,26),d:a[4]>.5?unit(d):null,b:len(b)>.2?unit(b):null}},
+ leg=(f,s)=>{const r=add(hip,rot([9*s,0,0])),k=ik(r,f,f[1]>30?[0,1,.6]:rot([-.35*s,0,1]),43,43);return{r,...k,t:f[1]>30?add(k.e,[0,11,2]):add(k.e,rot([-5*s,-1,12]))}},
+ A=arm(o.L,-1),B=arm(o.R,1),G=leg(fl,-1),H=leg(fr,1),n=v=>v.toFixed(1);
+ const view=(px)=>{const pt=v=>n(px(v))+' '+n(192-v[1]),ln=(ps,c,wd)=>`<path d="M${ps.map(pt).join('L')}" stroke="${c}" stroke-width="${wd}"/>`,
+  hand=(a,c)=>(a.b?ln([add(a.e,a.b,-7),add(a.e,a.b,34)],'var(--ink)',4):'')+(a.d?ln([a.e,add(a.e,a.d,11)],c,7):`<circle cx="${n(px(a.e))}" cy="${n(192-a.e[1])}" r="5.5" fill="${c}" stroke="none"/>`),
+  dA=(a,c)=>ln([a.sh,a.j,a.e],'var(--bg)',12)+ln([a.sh,a.j,a.e],c,8.5)+hand(a,c),dL=(g,c)=>ln([g.r,g.j,g.e],'var(--bg)',14)+ln([g.r,g.j,g.e],c,10)+ln([g.e,g.t],c,7);return{ln,dA,dL,pt,px}},
+ R='var(--track)',U='var(--blue)',sl=up(mv([-15,134+off,0])),sr=up(mv([15,134+off,0])),hl=add(hip,rot([-8,0,0])),hr=add(hip,rot([8,0,0])),head=up(hd);
+ const body=(v)=>`<path d="M${[sl,sr,hr,hl].map(v.pt).join('L')}Z" fill="${TC}" stroke="${TC}" stroke-width="9"/><circle cx="${n(v.px(head))}" cy="${n(192-head[1])}" r="11.5" fill="${TC}" stroke="none"/>`;
+ const cx=w==='p'?232:84,f=view(v=>cx+v[0]);let g='<path d="M4 193H316" stroke="var(--line)" stroke-width="3"/>';
+ if(w!=='p')g+=`<path d="M${cx} 14V188" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+ const back=a=>a.e[2]<hz-6;
+ g+=f.dL(G,R)+f.dL(H,U)+(back(A)?f.dA(A,R):'')+(back(B)?f.dA(B,U):'')+body(f);
+ if(o.q){const r=add(o.q[0],[hx,off,hz]);g+=f.ln([add(r,o.q[1],-14),add(r,o.q[1],182)],'var(--ink)',5)}
+ const bl=!back(A)?f.dA(A,R):'',br=!back(B)?f.dA(B,U):'';g+=A.e[2]>B.e[2]?br+bl:bl+br;
+ if(w!=='p'){const s=view(v=>228+v[2]);g+=s.dL(G,R)+s.dA(A,R)+s.dL(H,U)+body(s)+s.dA(B,U)}
+ return g}
+
+/* ---- cinture e argomenti: [titolo, a cosa serve, passi, errore da evitare, {m: ripeti dall'altro lato, w: k coltelli o p bastone, all: argomenti da unire}] ---- */
+const y45=45;
+const B=[
+{n:'Bianca',c:'#f4f1ea',i:'#1d1412',f:'Siu Nim Tao, prima parte',b:'Tieni la posizione Yee Jee Kim Yeung Ma: ginocchia morbide, schiena lunga, spalle rilassate.',t:[
+['Posizione: Yee Jee Kim Yeung Ma','È la base di tutta la prima forma: insegna radicamento e postura.',[['Piedi uniti, braccia lungo i fianchi, sguardo avanti','dn','dn','n'],['Porta i pugni ai lati del petto, gomiti indietro','r','r','n'],['Piega le ginocchia: il corpo scende dritto','r','r','n'],['Apri le punte, poi i talloni: piedi larghi quanto le spalle, punte un po\' in dentro','r','r'],['Resta fermo: peso a metà tra i due piedi, bacino sotto il busto','r','r']],'Stringere le ginocchia con forza. Devono restare morbide, senza dolore.'],
+['La linea centrale','Le braccia si incrociano per trovare il centro del corpo, la linea che difendi e da cui colpisci.',[['Pugni ai lati del petto','r','r'],['Incrocia gli avambracci in basso, davanti all\'inguine','xl','xl'],['Ruota e sali: polsi incrociati davanti al petto','xh','xh'],['Tira indietro i pugni ai lati del petto','r','r']],'Piegarsi in avanti mentre le braccia scendono.'],
+['Pugno verticale: Yat Jee Chung Kuen','È il pugno del Wing Chun: parte dal centro, gomito basso, pugno verticale.',[['Porta il pugno al centro del petto','fc','r'],['Distendi in avanti sulla linea centrale','pu','r'],['Apri la mano','op','r'],['Fai girare il polso: Huen Sau','h2','r'],['Chiudi il pugno e torna al petto','r','r']],'Aprire il gomito verso l\'esterno o alzare la spalla.',{m:1}],
+['Mano che gira: Huen Sau','Il cerchio del polso chiude quasi ogni tecnica e rende le braccia sciolte.',[['Mano aperta davanti, palmo in su','op','r'],['Dita verso l\'interno','h1','r'],['Dita verso il basso','h2','r'],['Dita verso l\'esterno','h3','r'],['Chiudi il pugno e torna: Sau Kuen','r','r']],'Muovere tutto il braccio: gira solo il polso.',{m:1}],
+['Tan Sau, la mano che disperde','Palmo in su, gomito verso il centro: devia senza opporre forza.',[['Apri la mano, palmo in su, accanto al petto','fc','r'],['Avanza lentissimo lungo il centro, spinge il gomito','tan','r'],['Fermati a un pugno e mezzo dal corpo','tan','r'],['Gira il polso: Huen Sau','h2','r'],['Mano di guardia al centro: Wu Sau','wu','r']],'Correre. Nella forma questa parte è la più lenta.',{m:1}],
+['Fook Sau, tre volte','Mano che controlla dall\'alto. Con Tan e Wu Sau forma la parte detta "tre saluti a Buddha".',[['Da Wu Sau piega il polso, dita verso l\'interno','fk','r'],['Avanza lento con il gomito verso il centro','fk','r'],['Gira il polso: Huen Sau','h2','r'],['Torna indietro in Wu Sau','wu','r'],['Seconda volta: Fook Sau avanza','fk','r'],['Wu Sau torna','wu','r'],['Terza volta: Fook Sau avanza','fk','r'],['Wu Sau torna','wu','r']],'Lasciare che il gomito scappi di lato.',{m:1}],
+['Pak Sau e colpo di palmo','Pak Sau schiaffeggia di lato, Jing Jeung colpisce dritto con il palmo.',[['Parti da Wu Sau','wu','r'],['Schiaffo verso l\'altra spalla: Pak Sau','pk','r'],['Torna al centro','wu','r'],['Colpo di palmo in avanti: Jing Jeung','pm','r'],['Huen Sau','h2','r'],['Pugno al petto','r','r']],'Superare la spalla con Pak Sau: basta coprire il centro.',{m:1}],
+['Pugni a catena: Lin Wan Kuen','Un pugno esce mentre l\'altro rientra, sempre sulla linea centrale.',[['Guardia: una mano avanti, una indietro','pu','wu'],['Destro sopra, sinistro rientra sotto','wu','pu'],['Sinistro sopra, destro rientra sotto','pu','wu'],['Destro','wu','pu'],['Sinistro, poi riporta i pugni al petto','pu','wu']],'Cercare la velocità prima della precisione.'],
+['Prima parte completa','Unisci tutto quello che hai imparato con questa cintura.',[],'Trattenere il respiro. Respira naturale dal naso.',{all:[1,2,5,6,7]}]]},
+{n:'Gialla',c:'#f2c230',i:'#1d1412',f:'Siu Nim Tao, seconda e terza parte',b:'Tieni la posizione e porta avanti Tan Sau lentissimo, prima a sinistra e poi a destra.',t:[
+['Gum Sau: premere in quattro direzioni','I palmi premono ai lati, dietro e davanti.',[['Palmo sinistro preme di lato','gs','r'],['Palmo destro preme di lato','gs','gs'],['Porta le mani dietro e premi','gb','gb'],['Passa davanti e premi','gf','gf'],['Risali verso il petto','ll','lu']],'Bloccare i gomiti o piegare il busto.'],
+['Lan Sau e Fak Sau','Le braccia si incrociano come una sbarra, poi si aprono di lato.',[['Avambracci orizzontali davanti al petto, sinistro sopra','lu','ll'],['Apri di taglio ai due lati: Fak Sau','fs','fs'],['Richiudi, destro sopra','ll','lu'],['Scendi con le mani davanti: Jum Sau','ju','ju']],'Alzare le spalle quando apri.'],
+['Mani doppie: Jum, Tan, Jut, Biu','Una serie simmetrica: affondi, disperdi, scatti in giù, infilzi in avanti.',[['Gomiti giù: doppio Jum Sau','ju','ju'],['Palmi in su: doppio Tan Sau','td','td'],['Palmi in giù e scatto breve: doppio Jut Sau','jt','jt'],['Dita in avanti: doppio Biu Sau','bd','bd'],['Premi in basso con le braccia distese','gf','gf'],['Solleva i polsi: Ding Sau','di','di'],['Pugni al petto','r','r']],'Usare le spalle al posto dei gomiti.'],
+['Pak Sau e palmo laterale','Inizio della terza parte: si lavora una mano alla volta.',[['Pak Sau verso l\'altra spalla','pk','r'],['Riporta la mano al centro','wu','r'],['Palmo laterale in avanti: Wang Jeung','wp','r'],['Huen Sau','h2','r'],['Pugno al petto','r','r']],'Colpire con le dita: lavora la base del palmo.',{m:1}],
+['Tan, Gan, Tan e palmo basso','Una mano copre alto e basso senza lasciare il centro.',[['Tan Sau','tan','r'],['Scendi di taglio: Gan Sau','gn','r'],['Risali in Tan Sau','tan','r'],['Huen Sau','h2','r'],['Palmo basso: Dai Wang Jeung','lp','r'],['Huen Sau e pugno al petto','r','r']],'Guardare in basso con la testa durante Gan Sau.',{m:1}],
+['Bong Sau, il braccio ad ala','Gomito alto e polso basso: devia quando sei già a contatto.',[['Tan Sau','tan','r'],['Il gomito sale, il polso scende al centro: Bong Sau','bg','r'],['Il gomito torna giù: Tan Sau','tan','r'],['Palmo che spinge dal basso: Tok Jeung','tk','r'],['Huen Sau e pugno al petto','r','r']],'Alzare la spalla insieme al gomito. Bong Sau non si tiene fermo: passa subito ad altro.',{m:1}],
+['Liberare le mani e chiudere','Tre passate sull\'avambraccio, tre pugni e chiusura.',[['Mano sinistra bassa davanti','gn','r'],['La destra scivola sopra e sostituisce','r','gn'],['Di nuovo la sinistra','gn','r'],['Pugno sinistro','pu','wu'],['Pugno destro','wu','pu'],['Pugno sinistro','pu','wu'],['Pugni al petto','r','r'],['Unisci i piedi e abbassa le mani','dn','dn','n']],'Chiudere di fretta: la fine va curata come l\'inizio.'],
+['Seconda e terza parte','Collega le due parti senza fermarti.',[],'Perdere la posizione delle gambe quando la mente segue le mani.',{all:[0,1,2,3,4,5,6]}],
+['Siu Nim Tao completo','La prima forma intera, di 108 movimenti nel conteggio più usato.',[],'Accelerare la prima parte: è quella che costruisce la struttura.',{all:['0:1','0:2','0:4','0:5','0:6',0,1,2,3,4,5,6]}]]},
+{n:'Arancione',c:'#e8791e',i:'#1d1412',f:'Passi, calci e Chum Kiu 1',b:'Rotazioni Chuen Ma: gira a sinistra e a destra con le braccia davanti al petto.',t:[
+['Girare: Chuen Ma','Tutto il corpo ruota come un blocco solo: da qui nasce la forza di Chum Kiu.',[['Centro, avambracci davanti al petto','lu','ll'],['Gira a sinistra: anche, busto e braccia insieme','lu','ll','y',y45],['Passa dal centro','lu','ll'],['Gira a destra','lu','ll','y',-y45],['Torna al centro','lu','ll']],'Girare solo le spalle o torcere le ginocchia: muovi i piedi insieme alle anche.'],
+['Passo in avanti: Biu Ma','Il piede davanti avanza, quello dietro segue e la distanza resta uguale.',[['Guardia frontale: Man Sau e Wu Sau','tan','wu'],['Avanza il piede sinistro','tan','wu','f'],['Il destro segue: stessa distanza','tan','wu'],['Avanza ancora','tan','wu','f'],['Recupera la guardia','tan','wu']],'Saltellare: la testa resta alla stessa altezza.',{m:1}],
+['Passo con pugno','Mani e piedi arrivano insieme.',[['Guardia','tan','wu'],['Avanza e colpisci di pugno','wu','pu','f'],['Il piede dietro segue, cambia pugno','pu','wu'],['Avanza e colpisci','wu','pu','f'],['Torna in guardia','tan','wu']],'Colpire dopo il passo: il pugno arriva con il piede.',{m:1}],
+['Calcio frontale: Jing Gerk','Calcio basso, diretto, con il tallone.',[['Guardia','tan','wu'],['Sposta il peso sulla gamba destra','tan','wu','c'],['Alza il ginocchio e distendi: colpo di tallone','tan','wu','k'],['Richiama il ginocchio','tan','wu','c'],['Appoggia avanti in guardia','tan','wu','f']],'Calciare alto. Resta sotto la cintura e senza perdere equilibrio.',{m:1}],
+['Calcio laterale: Wang Gerk','Il tallone va di lato, il busto resta raccolto.',[['Guardia','lu','wu'],['Gira lo sguardo di lato e raccogli il ginocchio','lu','wu','c'],['Distendi di lato, basso','lu','wu','s'],['Richiama','lu','wu','c'],['Torna in posizione','lu','wu']],'Inclinare troppo il busto all\'indietro.',{m:1}],
+['Chum Kiu 1: ponte doppio e tre palmi','La seconda forma apre come la prima, poi cerca il contatto con due braccia.',[['Doppio Biu Sau in avanti','bd','bd'],['Raccogli gli avambracci davanti al petto','lu','ll'],['Gira a sinistra','lu','ll','y',y45],['Gira a destra','lu','ll','y',-y45],['Gira a sinistra','lu','ll','y',y45],['Mani avanti, una sopra e una sotto','td','jt','y',y45],['Palmo sinistro','pm','wu','y',y45],['Palmo destro','wu','pm','y',y45],['Palmo sinistro','pm','wu','y',y45]],'Lasciare le braccia indietro rispetto al busto.',{m:1}],
+['Chum Kiu 1: Lan Sau in rotazione','Il braccio a sbarra gira con le anche.',[['Dai palmi gira a destra: Lan Sau destro','r','lu','y',-y45],['Mano sinistra vicino alla spalla destra','un','lu','y',-y45],['Mantieni il gomito all\'altezza della spalla','un','lu','y',-y45]],'Tirare indietro il gomito oltre la spalla.',{m:1}],
+['Chum Kiu 1: Lan e Bong Sau, tre volte','Alterna la sbarra e l\'ala girando a destra e al centro.',[['Lan Sau destro girando a destra','un','lu','y',-y45],['Torna al centro: Bong Sau destro e Wu Sau','wu','bg'],['Lan Sau','un','lu','y',-y45],['Bong e Wu Sau','wu','bg'],['Lan Sau','un','lu','y',-y45],['Bong e Wu Sau','wu','bg']],'Fermare Bong Sau prima che la rotazione sia finita.',{m:1}],
+['Chum Kiu 1: pugno, Fak Sau e recupero','Chiusura della prima sezione.',[['Lan Sau destro','un','lu','y',-y45],['Pugno sinistro sopra la sbarra','pu','la','y',-y45],['Fak Sau sinistro di lato','fs','r','y',20],['Centro: Jut Sau sinistro','jt','r'],['La destra scivola lungo il braccio e avanza: Tut Sau','r','op'],['Huen Sau e pugni al petto','r','r']],'Perdere il centro quando la mano va di lato.',{m:1}],
+['Prima sezione di Chum Kiu','Unisci ponte, sbarra, ala e recupero.',[],'Girare di colpo: prima lento, poi con ritmo.',{all:['0:1','0:2',5,6,7,8]}]]},
+{n:'Verde',c:'#2f8f4e',i:'#ffffff',f:'Chum Kiu 2 e 3, Chi Sao',b:'Rotazioni con Bong Sau e Wu Sau, poi un passo laterale per parte.',t:[
+['Chum Kiu 2: sbarra e calcio','La seconda sezione porta il lavoro di gambe.',[['Mano sinistra vicino alla spalla destra','un','r'],['Gira a sinistra: Lan Sau sinistro','lu','r','y',y45],['Peso sulla destra','lu','r','c',y45],['Calcio frontale sinistro','lu','r','k',20],['Appoggia il piede','lu','r','f',y45]],'Abbassare il braccio mentre calci.',{m:1}],
+['Chum Kiu 2: Bong Sau con passo','Tre passi laterali con Bong Sau: il corpo si sposta tutto insieme.',[['Mani morbide accanto al fianco','lm','lm','y',20],['Passo di lato: Bong Sau e Wu Sau','bg','wu','f',20],['Mani giù, raccogli','lm','lm','y',20],['Passo: Bong e Wu Sau','bg','wu','f',20],['Mani giù, raccogli','lm','lm','y',20],['Passo: Bong e Wu Sau','bg','wu','f',20]],'Spingere con la spalla al posto delle gambe.',{m:1}],
+['Chum Kiu 2: montante e recupero','Un colpo che sale, poi si torna al centro.',[['Montante destro girando a sinistra','r','up','y',y45],['Centro: il braccio destro copre','r','ju'],['La sinistra avanza sopra il braccio destro','op','la'],['Huen Sau sinistro','h2','r'],['Pugni al petto','r','r']],'Allargare il gomito nel montante.',{m:1}],
+['Chum Kiu 3: calcio e doppio Bong basso','La terza sezione avanza controllando con due braccia.',[['Gira a sinistra','r','r','y',y45],['Calcio frontale sinistro','r','r','k',20],['Appoggia avanti: doppio Bong Sau basso','lm','lm','f',20],['Raccogli il piede dietro','lm','lm','y',20]],'Piegarsi in avanti sul doppio Bong.',{m:1}],
+['Chum Kiu 3: doppio Bong e doppio Tan','Tre alternanze avanzando.',[['Doppio Bong Sau basso con passo','lm','lm','f'],['Raccogli: doppio Tan Sau','td','td'],['Doppio Bong con passo','lm','lm','f'],['Doppio Tan','td','td'],['Doppio Bong con passo','lm','lm','f'],['Doppio Tan','td','td']],'Separare mani e piedi: arrivano insieme.',{m:1}],
+['Chum Kiu 3: Jut Sau e doppio palmo','Dalle mani doppie si colpisce con entrambe.',[['Doppio Tan Sau','td','td'],['Doppio Jut Sau','jt','jt'],['Doppio palmo, piedi uniti','ps','ps','n'],['Pugni al petto','r','r','n']],'Spingere con le braccia tese: parte dalle gambe.'],
+['Chum Kiu 3: calcio dietro e Gum Sau','Ultima parte: calcio, tre pressioni con rotazione e pugni.',[['Guarda a sinistra e calcia di lato','r','r','s'],['Appoggia, gira: Gum Sau sinistro','gf','r','y',y45],['Gira: Gum Sau destro','r','gf','y',-y45],['Gira: Gum Sau sinistro','gf','r','y',y45],['Centro: pugno sinistro','pu','wu'],['Pugno destro','wu','pu'],['Pugno sinistro','pu','wu'],['Pugni al petto','r','r']],'Guardare i piedi: lo sguardo guida la direzione.'],
+['Chum Kiu completo','La seconda forma intera, dall\'apertura alla chiusura.',[],'Passare alla sezione dopo se la prima non è stabile.',{all:['0:1','0:2','2:5','2:6','2:7','2:8',0,1,2,3,4,5,6]}],
+['Dan Chi Sao, una mano','Esercizio di sensibilità con un braccio. Qui lo prepari da solo, davanti allo specchio.',[['Tan Sau','tan','r'],['Colpo di palmo in avanti','pm','r'],['Jut Sau: riprendi il centro','jt','r'],['Bong Sau','bg','r'],['Torna in Tan Sau','tan','r']],'Spingere. Con un compagno il contatto resta leggero e continuo.',{m:1}],
+['Luk Sau, le mani che rotolano','La base del Chi Sao a due mani: un braccio passa da Tan a Bong, l\'altro resta in Fook.',[['Tan Sau sinistro, Fook Sau destro','tan','fk'],['Rotola: Bong Sau sinistro','bg','fk'],['Torna: Tan Sau','tan','fk'],['Cambia: Fook sinistro, Tan destro','fk','tan'],['Rotola: Bong Sau destro','fk','bg'],['Torna: Tan Sau','fk','tan']],'Farlo a scatti. Per il lavoro in coppia serve un istruttore.']]},
+{n:'Blu',c:'#2456b8',i:'#ffffff',f:'Biu Jee, le dita che infilzano',b:'Guardia, rotazioni e pugni a catena con passo: spalle sciolte.',t:[
+['Apertura ed esercizi del polso','Biu Jee apre come le altre forme, poi scioglie e rinforza polso e dita.',[['Pugno sinistro','pu','r'],['Mano aperta, dita a sinistra e a destra, tre volte','h1','r'],['Dall\'altra parte','h3','r'],['Dita su, tre volte','pm','r'],['Dita giù','h2','r'],['Huen Sau e pugno al petto','r','r']],'Forzare un polso che fa male.',{m:1}],
+['Gomito che scende: Kop Jarn','Il gomito sale e scende davanti al corpo mentre le anche girano.',[['Posizione base','r','r'],['Gira a destra: gomito sinistro','kj','un','y',-y45],['Gira a sinistra: gomito destro','un','kj','y',y45],['Gira a destra: gomito sinistro','kj','un','y',-y45],['Torna al centro','r','r']],'Sollevare la spalla fino all\'orecchio. Se la spalla dà fastidio, resta più basso.'],
+['Gomito e Biu Sau','Da sotto il gomito escono le dita: si recupera il centro perso.',[['Gomito sinistro girando a destra','kj','un','y',-y45],['Biu Sau destro da sotto il braccio','un','bi','y',-y45],['Passo e Biu Sau sinistro','bi','un','f',-20],['Huen Sau','h2','r'],['Pugni al petto','r','r']],'Colpire oggetti con le dita: qui si lavora solo a vuoto.',{m:1}],
+['Passo circolare: Huen Ma','Il piede disegna un mezzo cerchio e cambia direzione senza perdere equilibrio.',[['Dal passo, peso sulla destra','r','r','f'],['Il piede sinistro rientra vicino al destro','r','r','c'],['Disegna un mezzo cerchio verso l\'esterno','r','r','y',20],['Torna in posizione base','r','r']],'Guardare per terra o alzarsi durante il giro.',{m:1}],
+['Gomito, presa e palmo alto','Presa Lap Sau e colpo di taglio nello stesso momento.',[['Gomito sinistro','kj','un','y',-y45],['Biu Sau destro','un','bi','y',-y45],['Lap Sau destro e palmo alto sinistro','hp','la','y',-y45],['Centro: Fak Sau sinistro','fs','wu'],['Fook Sau, poi Jut Sau','jt','r'],['Mano destra avanza: Tut Sau','r','op'],['Pugni al petto','r','r']],'Tirare con il braccio: Lap Sau usa la rotazione.',{m:1}],
+['Gomito, presa e palmo basso','Stessa struttura, altezza diversa.',[['Gomito sinistro','kj','un','y',-y45],['Biu Sau destro','un','bi','y',-y45],['Lap Sau destro e palmo basso sinistro','lp','la','y',-y45],['Centro: Fak Sau sinistro','fs','wu'],['Fook Sau, poi Jut Sau','jt','r'],['Mano destra avanza: Tut Sau','r','op'],['Pugni al petto','r','r']],'Abbassare la testa insieme al colpo.',{m:1}],
+['Tre Biu Sau in rotazione','Le mani si sostituiscono passando una sotto l\'altra.',[['Gira a sinistra: Biu Sau sinistro','bi','un','y',y45],['Gira a destra: Biu Sau destro','un','bi','y',-y45],['Gira a sinistra: Biu Sau sinistro','bi','un','y',y45],['Palmo alto sinistro','hp','r','y',-20],['Fak Sau sinistro','fs','r'],['Fook Sau, Jut Sau','jt','r'],['Tut Sau e pugni al petto','r','r']],'Incrociare le mani troppo lontano dal corpo.',{m:1}],
+['Man Sau e tre Huen Sau','Braccia che chiedono di lato, poi cerchi in rotazione.',[['Man Sau sinistro di lato, Wu Sau destro','fs','wu','y',20],['Man Sau destro, Wu Sau sinistro','wu','fs','y',-20],['Man Sau sinistro','fs','wu','y',20],['Fook Sau al centro','fk','r'],['Cerchio Huen Sau girando a destra','h3','r','y',-y45],['Torna: Fook Sau. Fallo tre volte','fk','r'],['Tut Sau e pugni al petto','r','r']],'Lasciare la mano di guardia lontana dal petto.',{m:1}],
+['Gaan Sau alto e basso','Due avambracci coprono insieme alto e basso.',[['Gira a sinistra: sinistra bassa, destra alta','gn','ju','y',y45],['Gira a destra: destra bassa, sinistra alta','ju','gn','y',-y45],['Gira a sinistra','gn','ju','y',y45],['Centro: Fook Sau destro','r','fk'],['Tut Sau e pugni al petto','r','r']],'Lasciare uno spazio vuoto tra i due avambracci.',{m:1}],
+['Doppia presa e pugno','Due mani afferrano e tirano, poi il pugno.',[['Braccia avanti','bd','bd'],['Afferra e tira girando a destra','la','la','y',-y45],['Centro: pugno sinistro','pu','r'],['Huen Sau, pugni al petto','r','r']],'Tirare all\'indietro con la schiena.',{m:1}],
+['Piegarsi, risalire e chiudere','La parte finale: si scende con il busto, si risale dal centro e si chiude con i pugni.',[['Piegati in avanti, mani verso terra','fl','fl','b'],['Risali con le braccia che passano davanti','oh','oh'],['Guardia','tan','wu'],['Gira: pugno sinistro','pu','wu','y',y45],['Gira: pugno destro','wu','pu','y',-y45],['Centro: pugno sinistro','pu','wu'],['Pugni al petto','r','r']],'Scendere a gambe tese o di scatto. Con problemi alla schiena salta il piegamento.'],
+['Biu Jee completo','La terza forma intera, dall\'apertura ai pugni finali.',[],'Usarla prima di avere solide le prime due.',{all:[0,1,2,3,4,5,6,7,8,9,10]}]]},
+{n:'Marrone',c:'#6b4226',i:'#ffffff',f:'Muk Yan Jong, l\'uomo di legno',b:'Guardia, passo circolare e rotazioni: immagina l\'uomo di legno davanti a te.',t:[
+['Conoscere l\'uomo di legno','Tre braccia e una gamba di legno insegnano angoli e distanza. Senza attrezzo si pratica a vuoto.',[['Guardia a un braccio di distanza','tan','wu'],['Passo di lato a sinistra e gira verso il centro','tan','wu','f',-25],['Torna davanti','tan','wu'],['Passo a destra e gira verso il centro','wu','tan','f',25],['Torna davanti','wu','tan']],'Colpire forte il legno: all\'inizio il contatto è leggero.'],
+['Sezione 1: ala, palmo e Gaan Sau','Il ciclo di base che torna in tutta la forma.',[['Guardia: Man Sau e Wu Sau','tan','wu'],['Mano al collo e tira','nk','la'],['Gira: Bong Sau destro','wu','bg','y',y45],['Passo: Tan Sau e palmo basso','lp','tan','f',-25],['Gaan Sau alto e basso','gn','ju','y',y45],['Gaan Sau dall\'altro lato','ju','gn','y',-y45],['Tok Sau: palmi che sollevano','td','td']],'Restare davanti: il passo porta sempre fuori dalla linea.',{m:1}],
+['Sezione 2: Pak Sau','Schiaffi alternati e copertura.',[['Pak Sau sinistro','pk','wu'],['Pak Sau destro','wu','pk'],['Pak Sau sinistro','pk','wu'],['Copri e passa il braccio','ju','la'],['Taglio di mano al collo','wu','nk'],['Palmo avanti','pm','wu'],['Tok Sau per chiudere','td','td']],'Caricare lo schiaffo da lontano.',{m:1}],
+['Sezione 3: Bong basso e calcio laterale','Si guadagna distanza e si rientra.',[['Bong Sau basso','lb','wu','y',y45],['Rientra: Pak Sau e taglio','pk','nk','f'],['Bong Sau basso dall\'altro lato','wu','lb','y',-y45],['Rientra: Pak Sau e taglio','nk','pk','f'],['Bong Sau e calcio laterale basso','bg','wu','s'],['Gaan Sau','gn','ju'],['Tok Sau per chiudere','td','td']],'Calciare senza avere spazio dietro di te.',{m:1}],
+['Sezione 4: Jum e Huen Sau','Le mani girano dentro e fuori dalle braccia di legno.',[['Jum Sau sinistro, Huen Sau destro','ju','h1','y',20],['Cambia lato','h1','ju','y',-20],['Jum Sau sinistro, palmo basso destro','ju','lp','y',20],['Bong Sau destro','wu','bg','y',y45],['Tan Sau, palmo e calcio basso','lp','tan','k'],['Gaan Sau','gn','ju','y',y45],['Tok Sau per chiudere','td','td']],'Perdere il contatto quando la mano gira.',{m:1}],
+['Sezione 5: Po Pai Jeung','I due palmi spingono insieme, uno alto e uno basso.',[['Man Sau e Wu Sau','wu','tan'],['Huen Sau e palmo laterale','wp','h3'],['Kwan Sau: Tan alto e Bong basso','lb','tan','y',y45],['Doppio palmo: Po Pai Jeung','ps','pl','f'],['Bong Sau destro','wu','bg'],['Passo circolare e doppio palmo','pl','ps','f',-25],['Gaan Sau e Tok Sau','gn','ju','y',y45]],'Spingere solo con le mani: avanza il corpo.',{m:1}],
+['Sezione 6: Gaan Sau e palmi','Coperture alte e basse con rientri al centro.',[['Gaan Sau a sinistra','gn','ju','y',y45],['Gaan Sau a destra','ju','gn','y',-y45],['Bong Sau destro','wu','bg','y',y45],['Taglio di mano','nk','wu'],['Palmo','wu','pm'],['Tan Sau, palmo e calcio basso','lp','tan','k'],['Gaan Sau e Tok Sau','gn','ju','y',y45]],'Usare forza nel Gaan Sau: lascia lavorare la rotazione.',{m:1}],
+['Sezione 7: calci','Calci frontali e laterali uniti a Gum Sau e palmi.',[['Guardia','tan','wu'],['Calcio basso in diagonale','tan','wu','k'],['Gum Sau e calcio laterale','gf','wu','s'],['Passo circolare con Wu Sau e palmo','wp','wu','f',-25],['Gaan Sau','gn','ju','y',y45],['Tok Sau per chiudere','td','td']],'Appoggiarsi all\'attrezzo per stare in equilibrio.',{m:1}],
+['Sezione 8: finale','La sezione più lunga riunisce prese, Bong Sau e calci.',[['Bong Sau basso','lb','wu','y',y45],['Rientra con palmo al collo','nk','pk','f'],['Lap Sau e palmo','pm','la','y',-20],['Bong e Wu Sau','bg','wu'],['Calcio che spazza basso','lu','wu','k'],['Gum Sau e Tan Sau, palmo','gf','tan'],['Gaan Sau','gn','ju','y',y45],['Tok Sau e calcio frontale','td','td','k'],['Pugni al petto e chiusura','r','r']],'Anticipare i calci: prima controlla le braccia.',{m:1}],
+['Muk Yan Jong completo','Le otto sezioni unite. I conteggi più diffusi sono 108 o 116 movimenti.',[],'Memorizzare senza capire la posizione dei piedi.',{all:[1,2,3,4,5,6,7,8]}]]},
+{n:'Rossa',c:'#b3261e',i:'#ffffff',f:'Luk Dim Boon Kwun, il bastone lungo',b:'Posizione larga Sei Ping Ma: scendi solo finché le ginocchia restano comode.',t:[
+['Posizione larga: Sei Ping Ma','Con il bastone non si usa la posizione della prima forma: serve una base ampia.',[['Piedi molto larghi, punte avanti','r','r','h'],['Scendi con la schiena dritta','r','r','h'],['Pugno sinistro di lato','fs','r','h'],['Pugno destro di lato','r','fs','h'],['Raccogli i pugni','r','r','h']],'Far cadere le ginocchia in dentro. Se fanno male, sali.'],
+['Pugno del bastone: Che Kwun Kuen','Prepara il corpo a spingere il bastone senza averlo in mano.',[['Posizione larga','r','r','h'],['Sposta il peso e allunga il pugno sinistro','fs','r','l'],['Torna al centro','r','r','h'],['Pugno di nuovo, spinge la gamba dietro','fs','r','l'],['Torna al centro','r','r','h']],'Allungare il braccio prima di muovere le gambe.',{m:1}],
+['Presa e guardia','Due mani, la forza si concentra sulla punta. Inizia con un manico di scopa di circa un metro e mezzo.',[['Mano destra dietro, vicino al fianco','jo','h'],['Mano sinistra davanti, palmo sotto','jo','h'],['Punta all\'altezza della spalla','jo','h'],['Peso sulla gamba dietro: Ding Jee Ma','jo','d'],['Torna in posizione larga','jo','h']],'Stringere troppo. Controlla di avere spazio libero intorno e sopra di te.',{w:'p'}],
+['Tan Kwun, disperdere','La punta apre verso l\'esterno e verso l\'alto.',[['Guardia','jo','d'],['Porta la punta fuori e su','tn','d'],['Ferma di colpo la punta','tn','d'],['Torna in guardia','jo','d']],'Alzare le braccia al posto della punta.',{w:'p'}],
+['Biu Kwun, infilzare','L\'affondo: gambe, anche e mano dietro spingono insieme.',[['Guardia, peso dietro','jo','d'],['Spingi con la gamba dietro','jo','h'],['La mano destra arriva al petto, la punta avanza','bi','l'],['Richiama subito','jo','d']],'Sbilanciarsi in avanti.',{w:'p'}],
+['Fook Kwun, controllare','La punta torna verso l\'interno e copre.',[['Punta fuori','tn','d'],['Porta la punta dentro e in basso','fk','d'],['Ferma al centro','jo','d']],'Fare un movimento ampio: la punta percorre poco spazio.',{w:'p'}],
+['Bong Kwun, l\'ala','La mano dietro sale e la punta scende.',[['Guardia','jo','d'],['Alza la mano destra, punta in giù','bg','d'],['Avanza con il corpo','bg','h'],['Torna in guardia','jo','d']],'Portare la mano dietro davanti al viso: resta di lato.',{w:'p'}],
+['Gaan Kwun, spazzare in basso','La punta scende di taglio per coprire le gambe.',[['Guardia','jo','d'],['Scendi di taglio con la punta','ga','h'],['Torna al centro','jo','d']],'Toccare terra con forza.',{w:'p'}],
+['Jut Kwun, lo scatto','Colpo breve verso il basso, fermato subito.',[['Punta appena alta','h1','d'],['Scatto breve verso il basso','jt','d'],['Lascia vibrare la punta e ferma','jt','d'],['Torna in guardia','jo','d']],'Usare le spalle: lo scatto nasce da polsi e anche.',{w:'p'}],
+['Huen Kwun, il cerchio','Piccolo cerchio della punta per cambiare lato.',[['Punta in alto','h1','d'],['Punta dentro','h2','d'],['Punta in basso','h3','d'],['Punta fuori','h4','d'],['Chiudi il cerchio','h1','d']],'Cerchi grandi: devono stare in un piatto.',{w:'p'}],
+['Sequenza dei sei punti e mezzo','Unisci le azioni. Nomi, ordine e "mezzo punto" cambiano secondo la scuola.',[],'Fare la sequenza veloce in poco spazio.',{w:'p',all:[2,3,4,5,6,7,8,9]}]]},
+{n:'Nera',c:'#17130f',i:'#ffffff',f:'Baat Cham Dao, i coltelli, e ripasso totale',b:'Guardia con passi avanti e indietro, mani al centro.',t:[
+['Presa, sicurezza e guardia: Jong Do','Si studia solo con coltelli di legno, plastica o gomma, oppure con due giornali arrotolati.',[['Braccia lungo i fianchi, lame lontane dal corpo','kz','kz','n'],['Posizione base','kz','kz'],['Porta le due lame al centro: guardia','kg','kg'],['Passo avanti mantenendo la guardia','kg','kg','f'],['Torna in posizione','kg','kg']],'Usare lame vere. Tieni lontani bambini e animali.',{w:'k'}],
+['Sezione 1: Jaam Do e Biu Do','Tagli alternati in avanti e affondi.',[['Guardia','kg','kg'],['Taglio sinistro','kc','kw'],['Taglio destro','kw','kc'],['Taglio sinistro','kc','kw'],['Affondo destro: Biu Do','kw','kb'],['Affondo sinistro','kb','kw'],['Torna in guardia','kg','kg']],'Incrociare le lame davanti ai polsi.',{w:'k'}],
+['Gaan Do, coprire alto e basso','Come Gaan Sau: una lama alta, una bassa, con rotazione.',[['Guardia','kg','kg'],['Gira a sinistra: sinistra bassa, destra alta','kl','kh','y',y45],['Gira a destra: destra bassa, sinistra alta','kh','kl','y',-y45],['Gira a sinistra','kl','kh','y',y45],['Taglio circolare e guardia','ku','kg'],['Guardia','kg','kg']],'Muovere solo le mani: gira tutto il corpo.',{w:'k'}],
+['Sezione 2: Bong Do','L\'ala con la lama rivolta in basso, poi doppio taglio.',[['Guardia','kg','kg'],['Gira a destra: Bong Do sinistro','ko','kw','y',-y45],['Gira a sinistra: Bong Do destro','kw','ko','y',y45],['La destra gira sopra la sinistra','kg','ku'],['Doppio taglio','kc','kc'],['Guardia','kg','kg']],'Portare la lama vicino al viso.',{w:'k',m:1}],
+['Sezione 3: blocco a Y e Huen Do','Le due lame si uniscono a forma di Y, poi una gira e libera.',[['Guardia','kg','kg'],['Gira a destra: blocco a Y, sinistra davanti','k1','k2','y',-y45],['La sinistra gira: Huen Do','kf','k2'],['Doppio taglio','kc','kc'],['Guardia','kg','kg']],'Unire le lame troppo vicino al corpo.',{w:'k',m:1}],
+['Sezione 4: Kwan Do','Una lama alta in Tan, una bassa in Bong: ruotano insieme.',[['Guardia','kg','kg'],['Bong basso destro e Tan sinistro','kt','kq','y',y45],['Ruota: Bong basso sinistro e Tan destro','kq','kt','y',-y45],['Ruota ancora','kt','kq','y',y45],['Doppio taglio','kc','kc'],['Guardia','kg','kg']],'Lasciare aperto il centro durante il cambio.',{w:'k',m:1}],
+['Sezione 5: Fuk Do avanzando','Tre passi con la lama che copre dall\'alto, poi si arretra protetti.',[['Guardia','kg','kg'],['Passo: Fuk Do sinistro','kf','kw','f'],['Passo: Fuk Do destro','kw','kf'],['Passo: Fuk Do sinistro','kf','kw','f'],['Arretra in guardia','kg','kg'],['Guardia','kg','kg']],'Avanzare con le lame basse.',{w:'k'}],
+['Sezione 6: Man Do','La lama che chiede si allunga di lato, l\'altra resta in Wu Do.',[['Guardia','kg','kg'],['Man Do sinistro di lato, Wu Do destro','km','kw','f',20],['Guardia bassa e passo','kl','kl'],['Man Do sinistro','km','kw','f',20],['Centro, guardia','kg','kg']],'Distendere del tutto il gomito.',{w:'k',m:1}],
+['Sezione 7: Biu Do e Tan Do avanzando','Difesa e affondo nello stesso passo.',[['Guardia','kg','kg'],['Passo e affondo sinistro','kb','kw','f'],['Passo e affondo destro','kw','kb'],['Passo: Tan Do destro, affondo sinistro','kb','kt','f'],['Passo: Tan Do sinistro, affondo destro','kt','kb'],['Arretra in guardia','kg','kg']],'Affondare prima di avere coperto con Tan Do.',{w:'k'}],
+['Sezione 8: Kwan Do avanzando e chiusura','Ultimi passi, lama lungo il braccio e saluto finale.',[['Passo: Tan destro e Bong basso sinistro','kq','kt','f'],['Passo: Tan sinistro e Bong basso destro','kt','kq'],['Passo: Tan destro e Bong basso sinistro','kq','kt','f'],['Lama lungo l\'avambraccio, distanza corta','ka','kw','y',-20],['Guardia','kg','kg'],['Raccogli le lame e unisci i piedi','kz','kz','n']],'Girare la lama verso di te nel cambio di presa: vai lento.',{w:'k'}],
+['Baat Cham Dao completo','Le otto sezioni di fila, con armi da allenamento.',[],'Cercare la velocità: qui conta il controllo.',{w:'k',all:[0,1,2,3,4,5,6,7,8,9]}],
+['Il sistema completo','Le tre forme a mani nude di seguito. Bastone, coltelli e uomo di legno li ripassi dalle loro cinture.',[],'Pensare di aver finito: Siu Nim Tao si pratica per tutta la vita.',{all:['0:1','0:2','0:4','0:5','0:6','1:0','1:1','1:2','1:4','1:5','2:5','2:7','2:8','3:0','3:1','3:4','3:5','3:6','4:1','4:2','4:4','4:6','4:7','4:8','4:9','4:10']}]]}];
+/* passi espansi di un argomento: {t testo, p posa, i passo della lista, g gruppo} */
+const memo={};
+function steps(b,t){const id=b+':'+t;if(memo[id])return memo[id];const T=B[b].t[t],o=T[4]||{};let r=[];
+ if(o.all)o.all.forEach((x,g)=>{const [bb,tt]=typeof x==='string'?x.split(':').map(Number):[b,x];steps(bb,tt).forEach(s=>r.push({...s,i:g,g:B[bb].t[tt][0]}))});
+ else for(let m=0;m<=(o.m?1:0);m++)T[2].forEach((s,i)=>r.push({t:m?(i?'Altro lato, passo '+(i+1)+' di '+T[2].length:'Ora lo stesso dall\'altro lato'):s[0],p:pose(s,m,o.w),i}));
+ return memo[id]=r}
+const names=(b,t)=>{const T=B[b].t[t],o=T[4]||{};return o.all?o.all.map(x=>{const [bb,tt]=typeof x==='string'?x.split(':').map(Number):[b,x];return B[bb].t[tt][0]}):T[2].map(s=>s[0])};
+/* lezioni: tre giorni per argomento, poi l'esame */
+const DAY=['Impara','Ripeti','A memoria'],LE=[];B.forEach((x,b)=>{x.t.forEach((_,t)=>DAY.forEach((_,d)=>LE.push({b,t,d})));LE.push({b,ex:1})});
+function phases(n){const l=LE[n],x=B[l.b],P=[{n:'Saluto e respiro',s:30,h:'Piedi uniti, tre respiri lenti dal naso.'},{n:'Riscaldamento',s:90,h:'Cerchi con polsi, spalle, anche e ginocchia. Movimenti piccoli e lenti.'}];
+ if(l.ex){const k=x.t.length,d=Math.floor(720/k);x.t.forEach((t,i)=>P.push({n:t[0],s:i===k-1?720-d*(k-1):d,h:'Eseguilo a memoria, con calma. Guarda la figura solo se ti blocchi.',v:[l.b,i]}))}
+ else{const V=[l.b,l.t],prev=LE.slice(0,n).filter(q=>!q.ex&&!(q.b===l.b&&q.t===l.t)&&q.d===0),rv=prev.length?prev[(n*7+l.d)%prev.length]:null;
+  P.push({n:'Base',s:120,h:x.b},{n:'Pugni a catena',s:60,h:'Lenti e precisi sulla linea centrale. Gomiti bassi.',v:[0,7]});
+  [[['Guarda e segui',180,'Segui la figura passo per passo, molto lento.'],['Un passo alla volta',180,'Usa i pulsanti Indietro e Avanti: fermati su ogni posizione.']],[['Lento, da entrambi i lati',180,'Ripeti senza fermarti, curando la forma.'],['Ritmo naturale',180,'Stessa sequenza, un po\' più sciolta. Niente forza.']],[['Senza guardare',180,'Prova a memoria. Guarda la figura solo per controllare.'],['Fluido',180,'Unisci i passi, respiro regolare, spalle basse.']]][l.d].forEach(([n,s,h])=>P.push({n,s,h,v:V}));
+  P.push(rv?{n:'Ripasso: '+B[rv.b].t[rv.t][0],s:180,h:'Una tecnica già studiata: tienila viva.',v:[rv.b,rv.t]}:{n:'Ripasso libero',s:180,h:'Ripeti la parte che ti riesce meno.',v:V})}
+ P.push({n:'Allungo e respiro',s:60,h:'Allunga polsi, spalle e gambe. Chiudi con tre respiri.'});return P}
+return{B,LE,DAY,steps,names,phases,fig,mix}})();
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),it=(n,d=0)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
-const TABS={oggi:'Oggi',piano:'Piano',alpha:'Alpha',dieta:'Dieta',test:'Progressi',profilo:'Profilo'},EX={glu:'Glutine',lat:'Latte',uov:'Uova',pesce:'Pesce',guscio:'Frutta a guscio',soia:'Soia'};
+const TABS={oggi:'Oggi',piano:'Piano',alpha:'Alpha',wing:'Wing Chun',dieta:'Dieta',test:'Progressi',profilo:'Profilo'},EX={glu:'Glutine',lat:'Latte',uov:'Uova',pesce:'Pesce',guscio:'Frutta a guscio',soia:'Soia'};
 const FI=['nome','sex','age','kg','cm','act','goal','run','time','pull','push','plank','diet'];
 let D={},A={},pfx=null,nuovo='',store=null,tab='oggi',pick=null,day=(new Date().getDay()+6)%7,dirty=false,rest=0,sw={t0:0,acc:0},chain=Promise.resolve(),undo,mem={},mine=false,off=false;
 $('nav').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}">${v}</button>`).join('');
@@ -340,8 +513,8 @@ const ALS=ST.reduce((t,s)=>t+s.s,0),ALM=ST.reduce((t,s)=>t+s.s*s.m,0),kc=()=>!ca
 let al=null,ac=null;
 let wl=null;
 const still=k=>{const z=SIM[k];return simSvg(z,z.seq?(z.seq[0][1]+20)/simMs(z)%1:.3).g},alK=()=>al?ST[al.i].r?ST.slice(al.i+1).find(x=>!x.r)?.k:ST[al.i].k:'';
-function sveglio(on){if(!on){wl?.release().catch(()=>{});wl=null}else navigator.wakeLock?.request('screen').then(l=>{if(al?.run)wl=l;else l.release()}).catch(()=>{})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&al?.run)sveglio(1)});
+function sveglio(on){if(!on){wl?.release().catch(()=>{});wl=null}else navigator.wakeLock?.request('screen').then(l=>{if(al?.run||wt?.run)wl=l;else l.release()}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(al?.run||wt?.run))sveglio(1)});
 function alLoop(){if(!al?.run)return;const g=$('alg'),k=alK();if(g&&k&&!$('alpha').hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)g.innerHTML=simSvg(SIM[k],Date.now()%simMs(SIM[k])/simMs(SIM[k])).g;requestAnimationFrame(alLoop)}
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 /* scaletta: ogni fase con il tempo dei suoi esercizi */
@@ -350,7 +523,7 @@ ST.forEach(s=>s.g=s.f==='Riscaldamento'?0:s.f==='Defaticamento'?4:+/\d/.exec(s.f
 function alGo(n){if(!al){alPlay();al.i=n}else al.i=n;al.left=ST[n].s*1000;al.b=0;al.last=Date.now();alTick()}
 function alLista(i){const g=ST[i].g;$('alfs').innerHTML=GF.map((n,x)=>`<button data-aj="${ST.findIndex(s=>s.g===x)}" class="${x===g?'go':''}"><b>${n}</b>${mmss(ST.reduce((t,s)=>t+(s.g===x?s.s:0),0))}</button>`).join('');
  $('alsc').innerHTML=ST.map((s,n)=>{if(s.g!==g||(s.r&&s.s<60))return'';const nx=ST[n+1],rec=nx?.r&&nx.s<60?nx.s:0,ora=al&&(i===n||(rec&&i===n+1));return`<li><button data-aj="${n}" class="${ora?'ora':al&&n<i?'gia':''}"${ora?' aria-current="step"':''}><span>${s.n}<small>${ora&&i===n+1?'recupero':al&&n<i&&!ora?'già passato':rec?'poi '+rec+' s di recupero':''}</small></span><span class="num"${ora?' id="alc"':''}>${mmss(s.s)}</span></button></li>`}).join('')}
-function alPlay(){try{ac=ac||new AudioContext();ac.resume()}catch{}if(!al)al={i:0,left:ST[0].s*1000,sec:0,met:0,run:false,last:0,b:0};al.run=!al.run;al.last=Date.now();sveglio(al.run);if(al.run){beep(880,.3);requestAnimationFrame(alLoop)}alTick()}
+function alPlay(){if(wt?.run)wPlay();try{ac=ac||new AudioContext();ac.resume()}catch{}if(!al)al={i:0,left:ST[0].s*1000,sec:0,met:0,run:false,last:0,b:0};al.run=!al.run;al.last=Date.now();sveglio(al.run);if(al.run){beep(880,.3);requestAnimationFrame(alLoop)}alTick()}
 function alNext(){al.i++;if(al.i>=ST.length){alSave();return false}al.left=ST[al.i].s*1000;beep(880,.35);return true}
 function alSave(){const r={at:Date.now(),sec:Math.round(al.sec)};if(kc())r.kcal=Math.round(al.met*prof().kg/3600);al=null;sveglio(0);if(r.sec<60){draw();return toast('Meno di un minuto: circuito non salvato.')}const id='a'+r.at;put(id,r);toast('Trainer Alpha salvato',()=>put(id,null))}
 function alTick(){if(al?.run){const now=Date.now();while(al.last<now){const dt=Math.min(now-al.last,al.left);al.left-=dt;al.last+=dt;al.sec+=dt/1000;al.met+=dt/1000*ST[al.i].m;if(al.left<=0&&!alNext())return}
@@ -377,17 +550,74 @@ function dAlpha(){const p=prof(),k=kc(),H=Object.entries(D).filter(([x])=>/^a\d+
  ${k?'<p class="mut"><small>Le calorie sono una stima da peso, tempo e intensità media di ogni esercizio: il consumo reale può essere diverso. Comprendono anche ciò che bruceresti a riposo.</small></p>':''}
  <p><small><b>Fermati e chiama il 112</b> per dolore o oppressione al petto, svenimento o affanno che non passa. Per dolore ad articolazioni o tendini, salta l'esercizio.</small></p>`}
 
+/* ---- Wing Chun: lezioni da 15 minuti. Ogni lezione fatta e' salvata come k<numero> ---- */
+let wn=null,wb=null,wt=null,wa={v:'',i:0,t:0,run:!matchMedia('(prefers-reduced-motion:reduce)').matches},wmov=wa.run,wl0=0;
+const wDone=n=>!!D['k'+n],wNext=()=>{const n=WC.LE.findIndex((_,i)=>!wDone(i));return n<0?WC.LE.length-1:n},wCur=()=>wn??wNext(),
+ wName=n=>{const l=WC.LE[n],b=WC.B[l.b];return l.ex?'Esame della cintura '+b.n.toLowerCase():b.t[l.t][0]},wBelt=b=>WC.LE.every((l,n)=>l.b!==b||!l.ex||wDone(n)),
+ giorno=t=>new Date(t).toLocaleDateString('sv'),wW=v=>(WC.B[v[0]].t[v[1]][4]||{}).w;
+function wView(){const n=wCur(),l=WC.LE[n];if(wt){const p=wt.P[wt.i];return p.v||[l.b,l.ex?0:l.t]}return[l.b,l.ex?0:l.t]}
+function wStreak(){const s=new Set(Object.entries(D).filter(([k])=>/^k\d+$/.test(k)).map(([,v])=>giorno(v.at)));let c=0,d=new Date();if(!s.has(giorno(d)))d.setDate(d.getDate()-1);while(s.has(giorno(d))){c++;d.setDate(d.getDate()-1)}return c}
+function dWing(){const n=wCur(),l=WC.LE[n],b=WC.B[l.b],tot=WC.LE.length,fatte=WC.LE.filter((_,i)=>wDone(i)).length,oggi=Object.entries(D).some(([k,v])=>/^k\d+$/.test(k)&&giorno(v.at)===giorno(Date.now())),T=l.ex?null:b.t[l.t],arma=l.ex?(l.b===6?'p':l.b===7?'k':''):(T[4]||{}).w,ob=wb??l.b,k=kc();
+ return`<h2>Wing Chun</h2><p class="mut">Una lezione al giorno di 15 minuti, dalla cintura bianca alla nera.</p>
+ <div class="cint" style="background:${b.c};color:${b.i}"><b>Cintura ${b.n.toLowerCase()}</b><span>${b.f}</span></div>
+ <div class="goal"><div class="row sp"><b>${fatte} ${fatte===1?'lezione':'lezioni'} su ${tot}</b><span>${wStreak()?wStreak()+(wStreak()===1?' giorno':' giorni')+' di fila':''}</span></div><div class="track"><i style="width:${fatte/tot*100}%"></i></div></div>
+ ${prof().care?'<div class="box"><b>Prima di iniziare chiedi il via libera al tuo medico.</b> Hai indicato una condizione che può cambiare gli esercizi adatti a te.</div>':''}
+ ${oggi&&wn===null?'<p><b>Lezione di oggi fatta.</b> La prossima è pronta per domani: oggi puoi ripassare.</p>':''}
+ <h3 id="wtit" style="margin-top:22px">Lezione ${n+1}: ${wName(n)}</h3><p class="mut">${l.ex?'Tutte le tecniche della cintura, a memoria.':WC.DAY[l.d]+', giorno '+(l.d+1)+' di 3. '+T[1]}${wDone(n)?' <b>Già fatta.</b>':''}</p>
+ ${arma==='k'?'<div class="box"><b>Mai lame vere.</b> Usa coltelli di legno, plastica o gomma, oppure due giornali arrotolati. Nessuno vicino a te.</div>':arma==='p'?'<div class="box"><b>Controlla lo spazio.</b> Libera almeno due metri per lato e guarda lampadari e soffitto. Un manico di scopa basta per iniziare.</div>':''}
+ <div class="box play"><b id="wf"></b><div class="num clock" id="wv"></div><p id="wh"></p><div class="track" style="background:var(--bg);margin:8px 0"><i id="wp" style="width:0"></i></div>
+ <div class="row"><button class="go" data-w="play" id="wgo"></button><button data-w="skip" id="wsk" hidden>Salta</button><button data-w="end" id="wen" hidden>Interrompi</button></div>
+ <svg id="wg" viewBox="0 0 320 200" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Figura che mostra il passo"></svg>
+ <p class="mut" style="margin:0"><small id="wleg"></small></p><p id="ws" style="font-weight:600;min-height:3em"></p>
+ <div class="row"><button data-w="prev">Indietro</button><button data-w="anim" id="wan"></button><button data-w="next">Avanti</button></div></div>
+ <div id="wst"></div>
+ ${l.ex?'<p>Supera l\'esame se riesci a fare ogni tecnica senza guardare la figura, senza fermarti e senza dolore. Se qualcosa non va, ripeti quelle lezioni.</p>':''}
+ <div class="row" style="margin-top:14px"><button class="go" data-w="done">${wDone(n)?'Segna come da fare':l.ex?'Esame superato':'Lezione fatta'}</button><button data-wn="${n-1}" ${n?'':'disabled'}>Precedente</button><button data-wn="${n+1}" ${n<tot-1?'':'disabled'}>Successiva</button>${wn!==null?'<button class="lite" data-w="today">Torna alla lezione di oggi</button>':''}</div>
+ ${k?`<p class="mut"><small>Una lezione vale circa ${it(3.5*prof().kg/4)} kcal con il tuo peso. È una stima.</small></p>`:''}
+ <h3 style="margin-top:30px">Il percorso</h3>${WC.B.map((x,i)=>{const L=WC.LE.map((q,j)=>[q,j]).filter(([q])=>q.b===i),f=L.filter(([,j])=>wDone(j)).length,open=i===ob;return`<div class="tappa"><button data-wb="${i}" aria-expanded="${open}"><i style="background:${x.c}"></i><span><b>${x.n}${wBelt(i)?', superata':''}</b><small>${x.f}</small></span><span class="num">${f}/${L.length}</span></button>${open?`<ul class="scal">${x.t.map((t,j)=>{const q=L.filter(([o])=>o.t===j),fd=q.filter(([,z])=>wDone(z)).length,go=(q.find(([,z])=>!wDone(z))||q[0])[1];return`<li><button data-wn="${go}" class="${!l.ex&&l.b===i&&l.t===j?'ora':fd===3?'gia':''}"><span>${t[0]}</span><span class="num">${fd}/3</span></button></li>`}).join('')}<li><button data-wn="${L.at(-1)[1]}" class="${l.ex&&l.b===i?'ora':''}"><span>Esame della cintura</span><span class="num">${wDone(L.at(-1)[1])?'1/1':'0/1'}</span></button></li></ul>`:''}</div>`}).join('')}
+ <details class="box"><summary><b>Da sapere sul corso</b></summary>
+ <p><b>Le cinture.</b> Nel Wing Chun tradizionale non esistono: i gradi sono arrivati con le scuole moderne. Qui servono a dividere il percorso in tappe e non valgono come grado ufficiale.</p>
+ <p><b>Le forme.</b> Il corso segue la linea di Ip Man: tre forme a mani nude, l'uomo di legno, il bastone lungo e i coltelli. Ogni scuola ha differenze di nomi, ordine e conteggi. Per bastone e coltelli la divisione in lezioni è di questo corso.</p>
+ <p><b>Il maestro.</b> Con 15 minuti al giorno impari le sequenze in circa nove mesi. Per padroneggiarle servono anni, un istruttore che ti corregga e un compagno per il Chi Sao.</p>
+ <p><b>Fonti.</b> Columbia University Kung Fu (elenco di Siu Nim Tao), Wikibooks "Wing Chun Forms" (Chum Kiu, uomo di legno, coltelli), Wing Chun Journey (Biu Jee secondo Ip Ching), The Wing Chun School ed ewingchun.com (bastone).</p></details>
+ <p><small><b>Fermati e chiama il 112</b> per dolore o oppressione al petto, svenimento o affanno che non passa. Ginocchia, polsi e spalle non devono fare male.</small></p>`}
+function wDraw(now){const v=wView(),id=v.join(':'),S=WC.steps(...v),w=wW(v);if(wa.v!==id)wa={v:id,i:0,t:0,run:wa.run};
+ const a=S[wa.i],b=S[Math.max(0,wa.i-1)],u=Math.min(1,wa.t/900),e=(1-Math.cos(Math.PI*u))/2;$('wg').innerHTML=WC.fig(WC.mix(b.p,a.p,e),w);
+ const cap=(a.g?a.g+'. ':'')+a.t;if($('ws').textContent!==cap)$('ws').textContent=cap;
+ const lk=id+'-'+a.i;if($('wst').dataset.k!==lk){const N=WC.names(...v),T=WC.B[v[0]].t[v[1]];if($('wst').dataset.v!==id){$('wst').dataset.v=id;
+  $('wst').innerHTML=`<h3 style="margin-top:20px">${(T[4]||{}).all?'Le parti':'I passi'}: ${T[0]}</h3><ol class="passi">${N.map((x,i)=>`<li><button data-ws="${i}">${x}</button></li>`).join('')}</ol>${(T[4]||{}).m?'<p>Poi ripeti tutto dall\'altro lato: la figura lo mostra.</p>':''}<p><b>Errore da evitare:</b> ${T[3]}</p>`;
+  $('wleg').textContent=w==='p'?'Vista frontale. Rosso: braccio e gamba sinistri. Blu: destri.':'A sinistra vista allo specchio, a destra di lato. Rosso: lato sinistro. Blu: lato destro.'}
+  $('wst').dataset.k=lk;document.querySelectorAll('#wst [data-ws]').forEach((x,i)=>{x.classList.toggle('ora',i===a.i);i===a.i?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current')})}}
+function wLoop(now){requestAnimationFrame(wLoop);const dt=Math.min(100,now-wl0);wl0=now;if(tab!=='wing'||pfx===null||!prof()||!$('wg')||document.hidden)return;
+ const l=WC.LE[wCur()],hold=l.ex?2600:[3400,2500,1900][l.d];if(wa.run||wa.t<900)wa.t+=dt;if(wa.run&&wa.t>hold){const S=WC.steps(...wView());wa.i=(wa.i+1)%S.length;wa.t=0}wDraw()}
+requestAnimationFrame(wLoop);
+function wStep(d){const S=WC.steps(...wView());wa.run=false;wa.i=(wa.i+d+S.length)%S.length;wa.t=matchMedia('(prefers-reduced-motion:reduce)').matches?900:0;wTick()}
+function wPlay(){try{ac=ac||new AudioContext();ac.resume()}catch{}if(al?.run)alPlay();if(!wt){const P=WC.phases(wCur());wt={P,i:0,left:P[0].s*1000,run:false,last:0,sec:0,b:0}}wt.run=!wt.run;wt.last=Date.now();sveglio(wt.run);if(wt.run)beep(880,.3);wTick()}
+function wAdv(){wt.i++;if(wt.i>=wt.P.length){const ok=wt.sec>=600;wt=null;sveglio(0);beep(660,.7);if(ok&&!WC.LE[wCur()].ex)wFine();else{draw();toast(ok?'Tempo finito. Hai superato l\'esame?':'Lezione finita in meno di 10 minuti: se va bene così, premi "Lezione fatta".')}return false}wt.left=wt.P[wt.i].s*1000;beep(880,.35);return true}
+function wFine(){const n=wCur(),l=WC.LE[n],id='k'+n;wt=null;sveglio(0);wn=null;wb=null;wa.run=wmov;put(id,{at:Date.now()});toast(l.ex?'Cintura '+WC.B[l.b].n.toLowerCase()+' completata':'Lezione '+(n+1)+' fatta',()=>put(id,null))}
+function wTick(){if(wt?.run){const now=Date.now();while(wt.last<now){const dt=Math.min(now-wt.last,wt.left);wt.left-=dt;wt.last+=dt;wt.sec+=dt/1000;if(wt.left<=0&&!wAdv())return}
+  const c=Math.ceil(wt.left/1000);if(c>3)wt.b=0;else if(c!==wt.b){wt.b=c;beep(520,.1)}}
+ if(!$('wv')||!prof()||tab!=='wing')return;const set=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v},p=wt?.P[wt.i];
+ set('wf',p?p.n+', fase '+(wt.i+1)+' di '+wt.P.length:'15 minuti guidati');set('wv',mmss(p?Math.ceil(wt.left/1000):900));set('wh',p?p.h:'Prima guarda la figura, poi premi Inizia.');$('wp').style.width=p?100-wt.left/p.s/10+'%':'0';
+ set('wgo',!wt?'Inizia la lezione':wt.run?'Pausa':'Riprendi');$('wsk').hidden=$('wen').hidden=!wt;set('wan',wa.run?'Ferma':'Muovi')}
+function wClick(x){if(x.wn){const n=+x.wn;if(!WC.LE[n])return;wt=null;sveglio(al?.run);wn=n;wb=null;wa.v='';wa.run=wmov;draw();$('wtit').scrollIntoView({block:'start'});scrollBy(0,-60);return}
+ if(x.wb){wb=wb===+x.wb||(wb===null&&WC.LE[wCur()].b===+x.wb)?-1:+x.wb;return draw()}
+ if(x.ws){const S=WC.steps(...wView());wa.run=false;wa.i=S.findIndex(s=>s.i===+x.ws);wa.t=0;$('wg').scrollIntoView({block:'center'});return wTick()}
+ const a=x.w;if(a==='play')wPlay();if(a==='skip'&&wt&&wAdv())wTick();if(a==='end'){wt=null;sveglio(0);draw()}if(a==='prev')wStep(-1);if(a==='next')wStep(1);if(a==='anim'){wa.run=!wa.run;wTick()}
+ if(a==='today'){wn=null;wb=null;wt=null;draw();scrollTo(0,0)}
+ if(a==='done'){const n=wCur();if(wDone(n)){const o=D['k'+n];put('k'+n,null);toast('Lezione da rifare',()=>put('k'+n,o))}else{wFine();scrollTo(0,0)}}}
+
 function fill(){const p=prof();if(!p||dirty)return;FI.forEach(k=>$(k).value=k==='time'?(p.time?mmss(p.time):''):p[k]??'');$('bar').checked=p.bar;$('care').checked=p.care;for(const k in EX)$('x_'+k).checked=(p.ex||[]).includes(k);$('tl').hidden=p.run!=='yes'}
 function keep(fn){const o={};document.querySelectorAll('#lf input').forEach(e=>o[e.id]=e.value);const id=document.activeElement?.id;fn();for(const k in o)if($(k))$(k).value=o[k];if(id&&$(id)&&document.activeElement!==$(id))$(id).focus({preventScroll:true})}
 /* profili */
-function entra(p,n=''){pfx=p;nuovo=n;al=null;try{localStorage.setItem('pt800who',p)}catch{}view();dirty=false;tab='oggi';pick=null;rest=0;$('f').reset();$('tl').hidden=true;if(!prof())$('nome').value=n||(p===''?'Francesca':'');$('pf').hidden=$('nf').hidden=true;draw();scrollTo(0,0)}
+function entra(p,n=''){pfx=p;nuovo=n;al=null;wt=null;wn=null;wb=null;try{localStorage.setItem('pt800who',p)}catch{}view();dirty=false;tab='oggi';pick=null;rest=0;$('f').reset();$('tl').hidden=true;if(!prof())$('nome').value=n||(p===''?'Francesca':'');$('pf').hidden=$('nf').hidden=true;draw();scrollTo(0,0)}
 const altri=()=>Object.keys(A).filter(k=>/^u\d+-profile$/.test(k)).map(k=>[k.slice(0,-7),A[k].nome||'Senza nome']);
 function chi(){$('lista').innerHTML=`<button data-chi="">${esc(A.profile?.nome||'Francesca')}, admin</button>`+altri().map(([k,n])=>`<button data-chi="${k}">${esc(n)}</button>`).join('')+'<button class="lite" data-chi="new">Nuovo profilo</button>'}
 async function giusta(t){const e=new TextEncoder,k=await crypto.subtle.importKey('raw',e.encode(t.trim().toLowerCase()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('pt800-francesca'),iterations:100000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')==='81a5e80cc9502db8c8392ba9b563d1f59e8933906fff03c7225455c24481ba04'}
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.chi;$('pf').hidden=c!=='';$('nf').hidden=c!=='new';$('perr').hidden=true;if(c==='')$('pw').focus();else if(c==='new')$('nn').focus();else entra(c)};
 $('pf').onsubmit=async e=>{e.preventDefault();const ok=await giusta($('pw').value);$('pw').value='';if(ok)entra('');else{$('perr').textContent='Password sbagliata. Riprova.';$('perr').hidden=false;$('pw').focus()}};
 $('nf').onsubmit=e=>{e.preventDefault();const n=$('nn').value.trim();if(!n)return $('nn').focus();$('nn').value='';entra('u'+Date.now()+'-',n)};
-$('esci').onclick=()=>{pfx=null;al=null;sveglio(0);try{localStorage.removeItem('pt800who')}catch{}view();draw();scrollTo(0,0)};
+$('esci').onclick=()=>{pfx=null;al=null;wt=null;wn=null;wb=null;sveglio(0);try{localStorage.removeItem('pt800who')}catch{}view();draw();scrollTo(0,0)};
 $('altri').onclick=e=>{const u=e.target.closest('button')?.dataset.via;if(!u)return;const o=Object.entries(A).filter(([k])=>k.startsWith(u));o.forEach(([k])=>raw(k,null));toast('Profilo eliminato',()=>o.forEach(([k,v])=>raw(k,v)))};
 function draw(){$('chi').hidden=pfx!==null;$('nav').parentNode.hidden=pfx===null;if(pfx===null){for(const k in TABS)$(k).hidden=true;$('sub').textContent='Corsa, trazioni, flessioni, addominali e dieta calcolata su di te.';chi();return}
  $('altri').innerHTML=pfx===''&&altri().length?'<p><b>Altri profili</b></p>'+altri().map(([k,n])=>`<div class="log"><span>${esc(n)}</span><button type="button" class="lite" data-via="${k}">Elimina</button></div>`).join(''):'';
@@ -395,11 +625,11 @@ function draw(){$('chi').hidden=pfx!==null;$('nav').parentNode.hidden=pfx===null
  if(!prof())tab='profilo';const open=document.querySelector('#dieta details')?.open;
  document.querySelectorAll('#nav button').forEach(b=>{b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');b.disabled=!prof()&&b.dataset.tab!=='profilo'});
  for(const k in TABS)$(k).hidden=k!==tab;
- const R={oggi:dOggi,piano:dPiano,dieta:dDieta,test:dTest,alpha:dAlpha}[tab];if(R)keep(()=>$(tab).innerHTML=R());
+ const R={oggi:dOggi,piano:dPiano,dieta:dDieta,test:dTest,alpha:dAlpha,wing:dWing}[tab];if(R)keep(()=>$(tab).innerHTML=R());
  if(open&&$('dieta').querySelector('details'))$('dieta').querySelector('details').open=true;
  fill();tick()}
 function tick(){const s=sw.acc+(sw.t0?Date.now()-sw.t0:0);if($('sw')){$('sw').textContent=mmss(Math.floor(s/1000));$('swb').textContent=sw.t0?'Pausa':'Avvia'}
- const l=Math.ceil((rest-Date.now())/1000);if($('tm')){$('tm').hidden=!rest||l<-4;$('tv').textContent=l>0?mmss(l):'Via!'}alTick()}
+ const l=Math.ceil((rest-Date.now())/1000);if($('tm')){$('tm').hidden=!rest||l<-4;$('tv').textContent=l>0?mmss(l):'Via!'}alTick();wTick()}
 setInterval(tick,200);
 function saveLog(m){const now=Date.now(),p={...prof()};for(const k of['pull','push','plank','kg'])if(m[k]!=null)p[k]=m[k];if(m.run){p.run='yes';p.time=m.run}D.profile=p;put('m'+now,{...m,at:now});put('profile',p);toast('Test salvato')}
 
@@ -413,7 +643,7 @@ $('dr').oninput=e=>{sg=false;sp=e.target.value/1000;sdraw()};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
  if(x.sim)return sim(x.sim);
- if(x.tab){tab=x.tab;pick=null;draw();scrollTo(0,Math.min(scrollY,$('nav').parentNode.offsetTop))}
+ if(x.tab){tab=x.tab;pick=null;draw();b.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,Math.min(scrollY,$('nav').parentNode.offsetTop))}
  if(x.rest){rest=Date.now()+x.rest*1000;tick()}
  if(x.go){pick=x.go.split('-').map(Number);tab='oggi';draw();scrollTo(0,0)}
  if(x.day){day=+x.day;draw()}
@@ -424,6 +654,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(x.a==='back'){pick=null;draw()}
  if(x.a==='stop'){rest=0;tick()}
  if(x.aj)alGo(+x.aj);
+ if(x.w||x.wn||x.wb||x.ws)wClick(x);
  if(x.a==='al')alPlay();
  if(x.a==='alskip'&&al&&alNext())alTick();
  if(x.a==='alend'&&al)alSave();
@@ -454,8 +685,8 @@ $('ib').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=n
 $('exp').onclick=async()=>{const f=new File([JSON.stringify({app:'pt800',data:A})],'trainer-800-copia.json',{type:'application/json'});
  if(ios&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='pt800'||!okData(j.data))throw 0;const old=A,op=pfx,set=a=>{A=a;dirty=false;al=null;pfx=op&&!A[op+'profile']?null:op;view();lsSave();draw()};set(j.data);toast('Dati ripristinati',()=>set(old))}catch{toast('Questo file non è una copia valida.')}};
-function okData(d){const n=x=>x==null||typeof x==='number',ok=p=>['age','kg','cm','act','pull','push','plank'].every(k=>Number.isFinite(p[k]))&&n(p.time)&&n(p.cycle),E=Object.entries(d||{});return E.some(([k])=>/profile$/.test(k))&&E.every(([k,v])=>{const m=/^(?:u\d+-)?(profile|s\d+-\d-\d|m\d+|a\d+)$/.exec(k);return m&&v&&(m[1]==='profile'?ok(v):!/^[ma]/.test(m[1])||Object.values(v).every(n))})}
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='pt800'||!okData(j.data))throw 0;const old=A,op=pfx,set=a=>{A=a;dirty=false;al=null;wt=null;wn=null;pfx=op&&!A[op+'profile']?null:op;view();lsSave();draw()};set(j.data);toast('Dati ripristinati',()=>set(old))}catch{toast('Questo file non è una copia valida.')}};
+function okData(d){const n=x=>x==null||typeof x==='number',ok=p=>['age','kg','cm','act','pull','push','plank'].every(k=>Number.isFinite(p[k]))&&n(p.time)&&n(p.cycle),E=Object.entries(d||{});return E.some(([k])=>/profile$/.test(k))&&E.every(([k,v])=>{const m=/^(?:u\d+-)?(profile|s\d+-\d-\d|m\d+|a\d+|k\d+)$/.exec(k);return m&&v&&(m[1]==='profile'?ok(v):!/^[mak]/.test(m[1])||Object.values(v).every(n))})}
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
