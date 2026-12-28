@@ -98,7 +98,9 @@ label.ck{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44p
 .days{display:flex;gap:4px;overflow-x:auto;margin:14px 0;padding:3px}.days button{flex:1 0 44px;padding:6px}
 .goal{margin:16px 0}.track{height:16px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:4px}.track i{display:block;height:100%;background:var(--track)}
 .clock{font-size:76px;text-align:center}.log{display:flex;gap:8px;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--line)}
-.play{text-align:center}.play .row{justify-content:center}.play p{margin-inline:auto}.play .figs{margin:8px 0;grid-template-columns:1fr 1fr}.play .figs .num{font-size:30px}
+.play{text-align:center}.play .row{justify-content:center}.play p{margin-inline:auto}.play .figs{margin:8px 0;gap:8px;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));font-size:15px}
+.fasi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0 8px}.fasi button{padding:6px 10px;font-size:15px;line-height:1.2}.fasi b{display:block}
+.scal{list-style:none;margin:0;padding:0}.scal button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;color:var(--ink);border:0;border-bottom:1.5px solid var(--line);border-radius:0;font-weight:500}.scal .num{font-size:22px;white-space:nowrap}.scal small{display:block;color:var(--mut);font-weight:400}.scal .ora{background:var(--track);color:#fff;border-radius:6px;font-weight:700}.scal .ora small{color:inherit}.scal .gia{color:var(--mut)}.play .figs .num{font-size:30px}
 #alg{display:block;width:100%;max-width:400px;margin:8px auto;background:var(--bg);border-radius:8px}
 .alx{padding:18px 0;border-bottom:1.5px solid var(--line)}.alx ol{margin:8px 0;padding-left:22px;max-width:68ch}.alx button{display:block;width:100%;max-width:340px;margin:10px 0;border-color:var(--line);padding:6px 6px 10px}.alx svg{display:block;width:100%}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:5}#toast button{color:inherit}
@@ -342,6 +344,12 @@ function sveglio(on){if(!on){wl?.release().catch(()=>{});wl=null}else navigator.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&al?.run)sveglio(1)});
 function alLoop(){if(!al?.run)return;const g=$('alg'),k=alK();if(g&&k&&!$('alpha').hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)g.innerHTML=simSvg(SIM[k],Date.now()%simMs(SIM[k])/simMs(SIM[k])).g;requestAnimationFrame(alLoop)}
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+/* scaletta: ogni fase con il tempo dei suoi esercizi */
+const GF=['Riscaldamento','Giro 1','Giro 2','Giro 3','Defaticamento'];
+ST.forEach(s=>s.g=s.f==='Riscaldamento'?0:s.f==='Defaticamento'?4:+/\d/.exec(s.f)[0]);
+function alGo(n){if(!al){alPlay();al.i=n}else al.i=n;al.left=ST[n].s*1000;al.b=0;al.last=Date.now();alTick()}
+function alLista(i){const g=ST[i].g;$('alfs').innerHTML=GF.map((n,x)=>`<button data-aj="${ST.findIndex(s=>s.g===x)}" class="${x===g?'go':''}"><b>${n}</b>${mmss(ST.reduce((t,s)=>t+(s.g===x?s.s:0),0))}</button>`).join('');
+ $('alsc').innerHTML=ST.map((s,n)=>{if(s.g!==g||(s.r&&s.s<60))return'';const nx=ST[n+1],rec=nx?.r&&nx.s<60?nx.s:0,ora=al&&(i===n||(rec&&i===n+1));return`<li><button data-aj="${n}" class="${ora?'ora':al&&n<i?'gia':''}"${ora?' aria-current="step"':''}><span>${s.n}<small>${ora&&i===n+1?'recupero':al&&n<i&&!ora?'già passato':rec?'poi '+rec+' s di recupero':''}</small></span><span class="num"${ora?' id="alc"':''}>${mmss(s.s)}</span></button></li>`}).join('')}
 function alPlay(){try{ac=ac||new AudioContext();ac.resume()}catch{}if(!al)al={i:0,left:ST[0].s*1000,sec:0,met:0,run:false,last:0,b:0};al.run=!al.run;al.last=Date.now();sveglio(al.run);if(al.run){beep(880,.3);requestAnimationFrame(alLoop)}alTick()}
 function alNext(){al.i++;if(al.i>=ST.length){alSave();return false}al.left=ST[al.i].s*1000;beep(880,.35);return true}
 function alSave(){const r={at:Date.now(),sec:Math.round(al.sec)};if(kc())r.kcal=Math.round(al.met*prof().kg/3600);al=null;sveglio(0);if(r.sec<60){draw();return toast('Meno di un minuto: circuito non salvato.')}const id='a'+r.at;put(id,r);toast('Trainer Alpha salvato',()=>put(id,null))}
@@ -349,18 +357,21 @@ function alTick(){if(al?.run){const now=Date.now();while(al.last<now){const dt=M
   const c=Math.ceil(al.left/1000);if(c>3)al.b=0;else if(c!==al.b){al.b=c;beep(520,.1)}}
  if(!$('alv')||!prof())return;const set=(k,v)=>{const e=$(k);if(e&&e.textContent!==v)e.textContent=v},i=al?al.i:0,s=ST[i],nx=ST.slice(i+1).find(x=>!x.r);
  set('alf',al?s.f:'Pronto a partire');set('aln',al?s.n:'35 minuti, 3 giri');set('alv',mmss(al?Math.ceil(al.left/1000):ALS));set('alh',al?s.h:'Premi Avvia: il timer ti guida passo per passo e suona a ogni cambio.');set('alx',al&&nx?'Dopo: '+nx.n:'');
+ const L=$('alsc'),lk=i+'-'+!!al;if(L.dataset.k!==lk){L.dataset.k=lk;alLista(i)}
+ set('alc',al?mmss(Math.ceil(al.left/1000)):'');set('all',!al?'durata totale':s.r?'tempo di recupero':'tempo di questo esercizio');$('alp').style.width=al?100-al.left/s.s/10+'%':'0';
+ set('alr',mmss(al?ST.slice(i+1).reduce((t,x)=>t+x.s,0)+Math.ceil(al.left/1000):ALS));
  set('alt',mmss(Math.floor(al?al.sec:0)));set('alk',it((al?al.met:0)*prof().kg/3600));set('alb',!al?'Avvia':al.run?'Pausa':'Riprendi');$('als').hidden=$('ale').hidden=!al;
  const g=$('alg'),key=alK()||'';if(g.dataset.k!==key){g.dataset.k=key;g.innerHTML=key?still(key):'';g.style.display=key?'':'none'}}
 function dAlpha(){const p=prof(),k=kc(),H=Object.entries(D).filter(([x])=>/^a\d+$/.test(x)).sort((a,b)=>b[1].at-a[1].at);
  return`<h2>Trainer Alpha</h2><p class="mut">Circuito a corpo libero, media intensità, senza attrezzi. È separato dal programma di 8 settimane: non conta tra le 32 sedute.</p>
  ${p.care?'<div class="box"><b>Prima di iniziare chiedi il via libera al tuo medico.</b> Hai indicato una condizione che può cambiare gli esercizi adatti a te.</div>':''}
- <div class="box play"><b id="alf"></b><h3 id="aln" role="status"></h3><div class="num clock" id="alv"></div><p id="alh"></p><svg id="alg" viewBox="0 0 320 232" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"></svg><p class="mut" id="alx"></p>
- <div class="figs"><div><span class="num" id="alt"></span>tempo svolto</div>${k?'<div><span class="num" id="alk"></span>kcal bruciate (stima)</div>':''}</div>
- <div class="row"><button class="go" data-a="al" id="alb">Avvia</button><button data-a="alskip" id="als" hidden>Salta</button><button data-a="alend" id="ale" hidden>Termina e salva</button></div></div>
+ <div class="box play"><b id="alf"></b><h3 id="aln" role="status"></h3><div class="num clock" id="alv"></div><b id="all"></b><div class="track" style="background:var(--bg);margin:8px 0"><i id="alp" style="width:0"></i></div><p id="alh"></p><svg id="alg" viewBox="0 0 320 232" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"></svg><p class="mut" id="alx"></p>
+ <div class="figs"><div><span class="num" id="alt"></span>totale svolto</div><div><span class="num" id="alr"></span>totale che manca</div>${k?'<div><span class="num" id="alk"></span>kcal (stima)</div>':''}</div>
+ <div class="row"><button class="go" data-a="al" id="alb">Avvia</button><button data-a="alskip" id="als" hidden>Salta</button><button data-a="alend" id="ale" hidden>Termina e salva</button></div><div class="fasi" id="alfs"></div><p class="mut"><small>Tocca una fase o un esercizio per andarci subito.</small></p><ul class="scal" id="alsc"></ul></div>
  ${k?`<p><b>Circuito completo: circa ${it(ALM*p.kg/3600)} kcal</b> con il tuo peso di ${it(p.kg,1)} kg.</p>`:''}
  <h3 style="margin-top:26px">Riscaldamento, 4 minuti</h3><ul>${WU.map(([n,h])=>`<li><b>${n}</b>, 1 min. ${h}</li>`).join('')}</ul>
  <h3 style="margin-top:26px">Gli 8 esercizi</h3><p class="mut">40 secondi di lavoro e 20 di recupero ciascuno. Tra un giro e l'altro, 90 secondi di pausa.</p>
- ${AL.map(a=>`<div class="alx"><h3>${a.n}</h3><span class="mut">40 s per 3 giri${k?', circa '+it(a.m*p.kg*3/60)+' kcal in tutto':''}</span><button data-sim="${a.k}" aria-label="Guarda come si fa: ${a.n}"><svg viewBox="0 0 320 232" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${still(a.k)}</svg>Guarda come si fa</button><ol>${SIM[a.k].st.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Errore da evitare:</b> ${SIM[a.k].er}</p><p><b>Più facile:</b> ${a.f}</p></div>`).join('')}
+ ${AL.map(a=>`<div class="alx"><h3>${a.n}</h3><span class="mut">40 s di lavoro e 20 s di recupero, per 3 giri${k?', circa '+it(a.m*p.kg*3/60)+' kcal in tutto':''}</span><button data-sim="${a.k}" aria-label="Guarda come si fa: ${a.n}"><svg viewBox="0 0 320 232" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${still(a.k)}</svg>Guarda come si fa</button><ol>${SIM[a.k].st.map(x=>`<li>${x}</li>`).join('')}</ol><p><b>Errore da evitare:</b> ${SIM[a.k].er}</p><p><b>Più facile:</b> ${a.f}</p></div>`).join('')}
  <h3 style="margin-top:26px">Defaticamento, 4 minuti</h3><ul>${CD.map(([n,s,h])=>`<li><b>${n}</b>, ${s} s. ${h}</li>`).join('')}</ul>
  <h3 style="margin-top:26px">Circuiti svolti</h3>${H.slice(0,20).map(([id,r])=>`<div class="log"><span><b>${new Date(r.at).toLocaleDateString('it-IT')}</b><br>${mmss(+r.sec||0)} min${k&&r.kcal!=null?', circa '+it(r.kcal)+' kcal':''}</span><button class="lite" data-del="${esc(id)}">Elimina</button></div>`).join('')||'<p class="mut">Ancora nessuno. Il primo comparirà qui.</p>'}
  ${k?'<p class="mut"><small>Le calorie sono una stima da peso, tempo e intensità media di ogni esercizio: il consumo reale può essere diverso. Comprendono anche ciò che bruceresti a riposo.</small></p>':''}
@@ -412,6 +423,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(x.a==='done'){const id=sid(w,d),o=D[id]||{};rest=0;pick=null;put(id,{checks:o.checks||[],done:o.done?null:Date.now()});if(!o.done)toast('Seduta completata',()=>put(id,{checks:o.checks||[],done:null}));scrollTo(0,0)}
  if(x.a==='back'){pick=null;draw()}
  if(x.a==='stop'){rest=0;tick()}
+ if(x.aj)alGo(+x.aj);
  if(x.a==='al')alPlay();
  if(x.a==='alskip'&&al&&alNext())alTick();
  if(x.a==='alend'&&al)alSave();
